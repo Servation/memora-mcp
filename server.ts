@@ -34,7 +34,8 @@ import {
   isCloze,
   deckResult,
 } from "./decks.js";
-import { lintCards } from "./lint.js";
+import { lintCard, lintCards } from "./lint.js";
+import { applyRefinement } from "./refine.js";
 
 const RESOURCE_URI = "ui://memora/review-deck.html";
 const MAX_CARDS = 1000;
@@ -415,6 +416,141 @@ export function createServer(): McpServer {
         newCount,
         quizDecks: quizDeckNames(decks),
         lint: lintCards([updated]),
+      });
+    },
+  );
+
+  // refine_card: read-only. Returns a card + drafting instructions; the calling model
+  // drafts the replacement(s) and the user approves before apply_refinement persists them.
+  server.registerTool(
+    "refine_card",
+    {
+      title: "Refine Card",
+      description:
+        "Get a card ready to split into atomic pieces or rewrite to test understanding " +
+        "instead of recognition. Returns the source card, any card-quality lint flags on it, " +
+        "and drafting instructions. This tool does NOT modify the deck and does NOT draft " +
+        "cards itself: you draft the replacement(s) following Memora's card-quality rules, " +
+        "show them to the user for approval, then call apply_refinement to persist. Never call " +
+        "apply_refinement without the user's explicit approval of the exact cards shown.",
+      inputSchema: {
+        deck_name: z.string().describe("Deck the card belongs to."),
+        front: z.string().describe("The card's current front text (identifies the card)."),
+        mode: z
+          .enum(["split", "rewrite"])
+          .describe(
+            "\"split\": break this card into 2-4 atomic cards, one fact each. \"rewrite\": " +
+              "replace with exactly 1 card that tests application/reasoning instead of bare recognition.",
+          ),
+      },
+      outputSchema: {
+        deck: z.string(),
+        front: z.string(),
+        back: z.string(),
+        mode: z.enum(["split", "rewrite"]),
+        lintReasons: z.array(z.string()),
+      },
+    },
+    async ({ deck_name, front, mode }): Promise<CallToolResult> => {
+      const decks = await loadDecks();
+      const cards = decks[deck_name];
+      if (!cards) {
+        return { isError: true, content: [{ type: "text", text: `Deck "${deck_name}" not found.` }] };
+      }
+      const card = cards.find((c) => c.front === front);
+      if (!card) {
+        return { isError: true, content: [{ type: "text", text: `Card not found in "${deck_name}".` }] };
+      }
+      const lintReasons = lintCard(card);
+      const instructions =
+        mode === "split"
+          ? "Draft 2-4 atomic replacement cards, each testing exactly one fact from this card."
+          : "Draft exactly 1 replacement card that tests understanding (application/reasoning) rather than recognition of the same fact.";
+      const text =
+        `Card in "${deck_name}":\n` +
+        `Front: ${card.front}\n` +
+        `Back: ${card.back}\n` +
+        (lintReasons.length ? `Lint flags: ${lintReasons.join("; ")}\n` : "") +
+        `\n${instructions} Follow Memora's card-quality rules (atomic, no leakage, not ` +
+        `yes/no, prefer application phrasing, concise answers).\n\n` +
+        `This tool does not modify anything. Show your proposed card(s) to the user; only ` +
+        `after they approve, call apply_refinement with deck_name, front (this card's current ` +
+        `front, unchanged, to identify it), new_cards (the approved {front, back} pairs), and ` +
+        `user_approved=true.`;
+      return {
+        content: [{ type: "text", text }],
+        structuredContent: { deck: deck_name, front: card.front, back: card.back, mode, lintReasons },
+      };
+    },
+  );
+
+  // apply_refinement: the only mutating half of the refine flow. Requires explicit approval.
+  registerAppTool(
+    server,
+    "apply_refinement",
+    {
+      title: "Apply Refinement",
+      description:
+        "Persist replacement card(s) for a card previously returned by refine_card, then " +
+        "re-render the deck. Only call this after showing the proposed cards to the user and " +
+        "getting their explicit approval; user_approved must be true to confirm that happened " +
+        "(the call is refused otherwise). Replaces the identified card, at its position, with " +
+        "1-5 new_cards. The first new card inherits the original's review schedule (a rewrite's " +
+        "single card keeps it fully; a split's other siblings start as new, unreviewed cards). " +
+        "The new cards are linted and any flags are reported, same as create_deck.",
+      inputSchema: {
+        deck_name: z.string().describe("Deck the card belongs to."),
+        front: z.string().describe("The ORIGINAL card's front text (identifies the card to replace)."),
+        new_cards: z
+          .array(z.object({ front: z.string(), back: z.string() }))
+          .min(1)
+          .max(5)
+          .describe("1-5 replacement cards, already shown to and approved by the user."),
+        user_approved: z
+          .boolean()
+          .describe("Must be true: confirms the user has seen and approved these exact replacement cards."),
+      },
+      outputSchema: DECK_OUTPUT,
+      _meta: { ui: { resourceUri: RESOURCE_URI } },
+    },
+    async ({ deck_name, front, new_cards, user_approved }): Promise<CallToolResult> => {
+      if (!user_approved) {
+        return {
+          isError: true,
+          content: [
+            {
+              type: "text",
+              text: "Show the proposed replacement card(s) to the user and get their approval before calling apply_refinement.",
+            },
+          ],
+        };
+      }
+      const clean = (new_cards ?? [])
+        .filter((c) => c && typeof c.front === "string" && typeof c.back === "string")
+        .map((c) => ({ front: c.front.trim(), back: c.back.trim() }))
+        .filter((c) => c.front && c.back);
+      if (!clean.length) {
+        return { isError: true, content: [{ type: "text", text: "Provide 1-5 {front, back} replacement cards." }] };
+      }
+      const decks = await loadDecks();
+      const cards = decks[deck_name];
+      if (!cards) {
+        return { isError: true, content: [{ type: "text", text: `Deck "${deck_name}" not found.` }] };
+      }
+      const replaced = applyRefinement(cards, front, clean);
+      if (!replaced) {
+        return { isError: true, content: [{ type: "text", text: `Card not found in "${deck_name}".` }] };
+      }
+      await saveDecks({ ...decks, [deck_name]: replaced });
+
+      const names = Object.keys(decks);
+      const { dueCount, newCount } = counts(replaced);
+      return deckResult(deck_name, slimOf(replaced, deck_name), names, {
+        note: `Replaced 1 card with ${clean.length} in "${deck_name}".`,
+        dueCount,
+        newCount,
+        quizDecks: quizDeckNames(decks),
+        lint: lintCards(clean),
       });
     },
   );
