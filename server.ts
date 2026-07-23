@@ -37,6 +37,20 @@ import {
 
 const RESOURCE_URI = "ui://memora/review-deck.html";
 const MAX_CARDS = 1000;
+
+/**
+ * Fisher-Yates shuffle into a new array. Quiz options need this because the
+ * generating model tends to list the correct answer first; without a shuffle
+ * that bias is persisted and every question's answer lands in slot one.
+ */
+function shuffled<T>(items: T[]): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
 /** Separator that turns deck names into a category tree (Anki-style). */
 const PATH_SEP = "::";
 
@@ -243,7 +257,7 @@ export function createServer(): McpServer {
           answer: typeof q.answer === "string" ? q.answer.trim() : "",
         }))
         .filter((q) => q.question && q.answer && q.options.length >= 2 && q.options.includes(q.answer))
-        .map((q) => ({ front: q.question, back: q.answer, options: q.options }))
+        .map((q) => ({ front: q.question, back: q.answer, options: shuffled(q.options) }))
         .slice(0, MAX_CARDS);
 
       if (!deck_name?.trim() || clean.length === 0) {

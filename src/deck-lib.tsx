@@ -189,6 +189,16 @@ export function CardList({
 }
 
 /** Multiple-choice question: pick an option, then correct/wrong is revealed. */
+/** Fisher-Yates shuffle into a new array; the input is left untouched. */
+function shuffled<T>(items: T[]): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
 export function QuizCard({
   card,
   picked,
@@ -199,11 +209,14 @@ export function QuizCard({
   onPick: (opt: string) => void;
 }) {
   const revealed = picked !== null;
+  // Shuffle per card so the correct answer isn't always in the stored (often
+  // first) slot; memoized so the order stays put while the user picks/reveals.
+  const options = useMemo(() => shuffled(card.options ?? []), [card]);
   return (
     <div className={styles.quiz}>
       <div className={styles.quizQuestion}>{card.front}</div>
       <div className={styles.quizOptions}>
-        {(card.options ?? []).map((opt, i) => {
+        {options.map((opt, i) => {
           const cls = [
             styles.quizOption,
             revealed && opt === card.back ? styles.quizCorrect : "",
