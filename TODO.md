@@ -27,7 +27,7 @@ Backlog captured 2026-06-28. Check items off as they land.
 
 ## Polish and verification
 - [ ] Eyeball the grading round trip in Claude Desktop (flip, mark missed, finish, confirm Claude reacts).
-- [ ] Add tests around deck parsing and scheduling.
+- [x] Add tests around deck parsing and scheduling.
 
 ## Maybe later
 - [ ] Turn the "scaffold + wire an MCP App into Claude Desktop" workflow into a reusable Claude Code skill (handy for an OTTR MCP App).

@@ -7,8 +7,13 @@
   "license": "MIT",
   "author": "Servation",
   "homepage": "https://github.com/Servation/memora-mcp#readme",
-  "repository": { "type": "git", "url": "git+https://github.com/Servation/memora-mcp.git" },
-  "bugs": { "url": "https://github.com/Servation/memora-mcp/issues" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Servation/memora-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Servation/memora-mcp/issues"
+  },
   "keywords": [
     "mcp",
     "model-context-protocol",
@@ -22,8 +27,12 @@
     "quiz",
     "anki"
   ],
-  "engines": { "node": ">=20.11" },
-  "bin": { "memora-mcp": "dist/main.js" },
+  "engines": {
+    "node": ">=20.11"
+  },
+  "bin": {
+    "memora-mcp": "dist/main.js"
+  },
   "files": [
     "dist",
     "data/decks.sample.json",
@@ -34,6 +43,8 @@
     "build:ui": "cross-env INPUT=mcp-app.html vite build",
     "watch:ui": "cross-env INPUT=mcp-app.html vite build --watch",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "build:server": "tsc -p tsconfig.server.json",
     "build": "npm run build:ui && npm run build:server",
     "prepack": "npm run build",
@@ -65,6 +76,7 @@
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
     "vite": "^6.0.0",
-    "vite-plugin-singlefile": "^2.3.0"
+    "vite-plugin-singlefile": "^2.3.0",
+    "vitest": "^4.1.10"
   }
 }
