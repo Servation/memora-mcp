@@ -555,6 +555,115 @@ export function createServer(): McpServer {
     },
   );
 
+  // capture: read-only. Turns freeform text into drafting instructions; the calling
+  // model drafts 1-3 cards and the user approves before apply_capture persists them.
+  server.registerTool(
+    "capture",
+    {
+      title: "Capture",
+      description:
+        "Turn something that just burned the user, a bug they lost time to, a fact they got " +
+        "wrong, an interview question they missed, a doc snippet that surprised them, into " +
+        "flashcards while it's still fresh. Pass the raw text; deck_name may be new or " +
+        "existing. This tool does NOT draft or save anything: it returns the text plus " +
+        "drafting instructions. Draft 1-3 atomic cards yourself following Memora's " +
+        "card-quality rules, show them to the user for approval, then call apply_capture to " +
+        "persist. Never call apply_capture without the user's explicit approval.",
+      inputSchema: {
+        deck_name: z.string().describe("Deck to add the captured card(s) to (created if it doesn't exist)."),
+        text: z.string().describe("The freeform text to draft cards from (a bug, a missed question, a snippet)."),
+      },
+      outputSchema: {
+        deck: z.string(),
+        text: z.string(),
+        deckExists: z.boolean(),
+      },
+    },
+    async ({ deck_name, text }): Promise<CallToolResult> => {
+      const trimmed = text?.trim();
+      if (!deck_name?.trim() || !trimmed) {
+        return { isError: true, content: [{ type: "text", text: "Provide a deck_name and non-empty text to capture." }] };
+      }
+      const decks = await loadDecks();
+      const exists = !!decks[deck_name];
+      const responseText =
+        `Captured text for "${deck_name}"${exists ? "" : " (new deck; will be created)"}:\n` +
+        `"""\n${trimmed}\n"""\n\n` +
+        "Draft 1-3 atomic flashcards from this, following Memora's card-quality rules (atomic, " +
+        "no leakage, not yes/no, prefer application phrasing, concise 1-5 word answers). This " +
+        "tool does not modify anything. Show your proposed card(s) to the user; only after " +
+        "they approve, call apply_capture with deck_name, cards (1-3 approved {front, back} " +
+        "pairs), and user_approved=true.";
+      return {
+        content: [{ type: "text", text: responseText }],
+        structuredContent: { deck: deck_name, text: trimmed, deckExists: exists },
+      };
+    },
+  );
+
+  // apply_capture: the only mutating half of the capture flow. Requires explicit approval.
+  registerAppTool(
+    server,
+    "apply_capture",
+    {
+      title: "Apply Capture",
+      description:
+        "Persist card(s) proposed by capture, creating the deck if it doesn't exist yet, then " +
+        "re-render the deck. Only call this after showing the proposed cards to the user and " +
+        "getting their explicit approval; user_approved must be true (refused otherwise). " +
+        "Accepts 1-3 cards, appended to the deck. Cards are linted and any flags are reported, " +
+        "same as create_deck.",
+      inputSchema: {
+        deck_name: z.string().describe("Deck to add the captured card(s) to (created if it doesn't exist)."),
+        cards: z
+          .array(z.object({ front: z.string(), back: z.string() }))
+          .min(1)
+          .max(3)
+          .describe("1-3 cards drafted from the captured text, already shown to and approved by the user."),
+        user_approved: z
+          .boolean()
+          .describe("Must be true: confirms the user has seen and approved these exact cards."),
+      },
+      outputSchema: DECK_OUTPUT,
+      _meta: { ui: { resourceUri: RESOURCE_URI } },
+    },
+    async ({ deck_name, cards, user_approved }): Promise<CallToolResult> => {
+      if (!user_approved) {
+        return {
+          isError: true,
+          content: [
+            {
+              type: "text",
+              text: "Show the proposed card(s) to the user and get their approval before calling apply_capture.",
+            },
+          ],
+        };
+      }
+      const clean: Card[] = (cards ?? [])
+        .filter((c) => c && typeof c.front === "string" && typeof c.back === "string")
+        .map((c) => ({ front: c.front.trim(), back: c.back.trim() }))
+        .filter((c) => c.front && c.back);
+      if (!deck_name?.trim() || !clean.length) {
+        return { isError: true, content: [{ type: "text", text: "Provide a deck_name and 1-3 {front, back} cards." }] };
+      }
+      const decks = await loadDecks();
+      const existing = decks[deck_name] ?? [];
+      const merged = [...existing, ...clean];
+      const updated: DeckMap = { ...decks, [deck_name]: merged };
+      await saveDecks(updated);
+
+      const names = Object.keys(updated);
+      const { dueCount, newCount } = counts(merged);
+      return deckResult(deck_name, slimOf(merged, deck_name), names, {
+        note: `Captured ${clean.length} card(s) into "${deck_name}".`,
+        dueCount,
+        newCount,
+        quizDecks: quizDeckNames(updated),
+        lint: lintCards(clean),
+      });
+    },
+  );
+
   // rename_deck: rename a deck (also moves it in the tree), preserving cards + schedules.
   registerAppTool(
     server,
