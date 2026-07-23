@@ -34,6 +34,7 @@ import {
   isCloze,
   deckResult,
 } from "./decks.js";
+import { lintCards } from "./lint.js";
 
 const RESOURCE_URI = "ui://memora/review-deck.html";
 const MAX_CARDS = 1000;
@@ -63,6 +64,7 @@ const DECK_OUTPUT = {
   dueCount: z.number(),
   newCount: z.number(),
   quizDecks: z.array(z.string()).optional(),
+  lintFlags: z.array(z.object({ front: z.string(), reasons: z.array(z.string()) })).optional(),
 };
 
 /**
@@ -100,7 +102,11 @@ export function createServer(): McpServer {
       const name = deck_name && decks[deck_name] ? deck_name : names[0];
       const tagged: Tagged[] = decks[name].map((c) => ({ card: c, deck: name }));
       const { dueCount, newCount } = counts(decks[name]);
-      return deckResult(name, orderAndSlim(tagged), names, undefined, dueCount, newCount, quizDeckNames(decks));
+      return deckResult(name, orderAndSlim(tagged), names, {
+        dueCount,
+        newCount,
+        quizDecks: quizDeckNames(decks),
+      });
     },
   );
 
@@ -140,7 +146,11 @@ export function createServer(): McpServer {
       const title = prefix
         ? `${prefix} (${matched.length} deck${matched.length > 1 ? "s" : ""})`
         : `All decks (${matched.length})`;
-      return deckResult(title, orderAndSlim(tagged), names, undefined, dueCount, newCount, quizDeckNames(decks));
+      return deckResult(title, orderAndSlim(tagged), names, {
+        dueCount,
+        newCount,
+        quizDecks: quizDeckNames(decks),
+      });
     },
   );
 
@@ -226,7 +236,13 @@ export function createServer(): McpServer {
       const names = Object.keys(updated);
       const { dueCount, newCount } = counts(merged);
       const note = `Saved deck "${deck_name}" with ${merged.length} card(s).`;
-      return deckResult(deck_name, slimOf(merged, deck_name), names, note, dueCount, newCount, quizDeckNames(updated));
+      return deckResult(deck_name, slimOf(merged, deck_name), names, {
+        note,
+        dueCount,
+        newCount,
+        quizDecks: quizDeckNames(updated),
+        lint: lintCards(prepared),
+      });
     },
   );
 
@@ -298,7 +314,13 @@ export function createServer(): McpServer {
       const names = Object.keys(updated);
       const { dueCount, newCount } = counts(merged);
       const note = `Saved quiz "${deck_name}" with ${merged.length} question(s).`;
-      return deckResult(deck_name, slimOf(merged, deck_name), names, note, dueCount, newCount, quizDeckNames(updated));
+      return deckResult(deck_name, slimOf(merged, deck_name), names, {
+        note,
+        dueCount,
+        newCount,
+        quizDecks: quizDeckNames(updated),
+        lint: lintCards(clean),
+      });
     },
   );
 
@@ -354,7 +376,8 @@ export function createServer(): McpServer {
         "then re-render the deck. Keep edits within Memora's card-quality rules: atomic (one " +
         "fact per card), concise 1-5 word answers, unambiguous, no answer leakage in the " +
         "front, not phrased as yes/no, and prefer application phrasing (\"when would you use " +
-        "X over Y\", \"why does X happen\") over pure definitions where it fits.",
+        "X over Y\", \"why does X happen\") over pure definitions where it fits. If the result " +
+        "flags the edited card with a lint reason, address that reason.",
       inputSchema: {
         deck_name: z.string().describe("Deck the card belongs to."),
         front: z.string().describe("The card's CURRENT front text (identifies the card to edit)."),
@@ -386,7 +409,13 @@ export function createServer(): McpServer {
 
       const names = Object.keys(decks);
       const { dueCount, newCount } = counts(newCards);
-      return deckResult(deck_name, slimOf(newCards, deck_name), names, `Updated a card in "${deck_name}".`, dueCount, newCount, quizDeckNames(decks));
+      return deckResult(deck_name, slimOf(newCards, deck_name), names, {
+        note: `Updated a card in "${deck_name}".`,
+        dueCount,
+        newCount,
+        quizDecks: quizDeckNames(decks),
+        lint: lintCards([updated]),
+      });
     },
   );
 
@@ -425,7 +454,12 @@ export function createServer(): McpServer {
       const names = Object.keys(renamed);
       const cards = renamed[newName];
       const { dueCount, newCount } = counts(cards);
-      return deckResult(newName, slimOf(cards, newName), names, `Renamed "${deck_name}" to "${newName}".`, dueCount, newCount, quizDeckNames(renamed));
+      return deckResult(newName, slimOf(cards, newName), names, {
+        note: `Renamed "${deck_name}" to "${newName}".`,
+        dueCount,
+        newCount,
+        quizDecks: quizDeckNames(renamed),
+      });
     },
   );
 
@@ -466,7 +500,12 @@ export function createServer(): McpServer {
 
       const names = Object.keys(decks);
       const { dueCount, newCount } = counts(newCards);
-      return deckResult(deck_name, slimOf(newCards, deck_name), names, `Deleted a card from "${deck_name}".`, dueCount, newCount, quizDeckNames(decks));
+      return deckResult(deck_name, slimOf(newCards, deck_name), names, {
+        note: `Deleted a card from "${deck_name}".`,
+        dueCount,
+        newCount,
+        quizDecks: quizDeckNames(decks),
+      });
     },
   );
 

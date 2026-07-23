@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { shuffle, todayISO } from "./scheduling.js";
+import type { LintFlag } from "./lint.js";
 
 /** Full FSRS card state (ts-fsrs), persisted so reviews can be reconstructed. */
 export type FsrsState = {
@@ -168,23 +169,48 @@ export function isCloze(front: string): boolean {
   return front.includes("[...]");
 }
 
+function truncate(s: string, max: number): string {
+  return s.length > max ? s.slice(0, max - 1) + "…" : s;
+}
+
+export type DeckResultOptions = {
+  note?: string;
+  dueCount: number;
+  newCount: number;
+  quizDecks?: string[];
+  /** Cards that tripped a quality rule (see lint.ts). Saved regardless; surfaced for revision. */
+  lint?: LintFlag[];
+};
+
 /** Build the tool result that renders a (possibly multi-deck) session in the flip-card UI. */
 export function deckResult(
   title: string,
   slim: SlimCard[],
   names: string[],
-  note: string | undefined,
-  dueCount: number,
-  newCount: number,
-  quizDecks: string[] = [],
+  opts: DeckResultOptions,
 ): CallToolResult {
+  const { note, dueCount, newCount, quizDecks = [], lint = [] } = opts;
+  const lintText = lint.length
+    ? `\n\nCard-quality flags (saved anyway; consider edit_card or refine_card):\n` +
+      lint.map((f) => `- "${truncate(f.front, 60)}": ${f.reasons.join("; ")}`).join("\n")
+    : "";
   const text =
     (note ? note + "\n\n" : "") +
     `Deck: ${title} (${slim.length} cards; ${dueCount} due, ${newCount} new)\n` +
     slim.map((c, i) => `${i + 1}. ${c.front}  ->  ${c.back}`).join("\n") +
-    `\n\nAvailable decks: ${names.join(", ")}`;
+    `\n\nAvailable decks: ${names.join(", ")}` +
+    lintText;
   return {
     content: [{ type: "text", text }],
-    structuredContent: { deck: title, count: slim.length, cards: slim, availableDecks: names, dueCount, newCount, quizDecks },
+    structuredContent: {
+      deck: title,
+      count: slim.length,
+      cards: slim,
+      availableDecks: names,
+      dueCount,
+      newCount,
+      quizDecks,
+      ...(lint.length ? { lintFlags: lint } : {}),
+    },
   };
 }
