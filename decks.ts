@@ -169,9 +169,12 @@ export function isCloze(front: string): boolean {
   return front.includes("[...]");
 }
 
-function truncate(s: string, max: number): string {
+export function truncate(s: string, max: number): string {
   return s.length > max ? s.slice(0, max - 1) + "…" : s;
 }
+
+/** A leech (repeatedly forgotten card, see scheduling.ts isLeech) tagged with its deck. */
+export type LeechRow = { deck: string; front: string; lapses: number };
 
 export type DeckResultOptions = {
   note?: string;
@@ -180,6 +183,8 @@ export type DeckResultOptions = {
   quizDecks?: string[];
   /** Cards that tripped a quality rule (see lint.ts). Saved regardless; surfaced for revision. */
   lint?: LintFlag[];
+  /** Cards in scope that are leeches; surfaced as a nudge toward refine_card. */
+  leeches?: LeechRow[];
 };
 
 /** Build the tool result that renders a (possibly multi-deck) session in the flip-card UI. */
@@ -189,17 +194,22 @@ export function deckResult(
   names: string[],
   opts: DeckResultOptions,
 ): CallToolResult {
-  const { note, dueCount, newCount, quizDecks = [], lint = [] } = opts;
+  const { note, dueCount, newCount, quizDecks = [], lint = [], leeches = [] } = opts;
   const lintText = lint.length
     ? `\n\nCard-quality flags (saved anyway; consider edit_card or refine_card):\n` +
       lint.map((f) => `- "${truncate(f.front, 60)}": ${f.reasons.join("; ")}`).join("\n")
+    : "";
+  const leechText = leeches.length
+    ? `\n\nStruggling cards (3+ lapses); consider refine_card to split or rewrite them:\n` +
+      leeches.map((l) => `- "${truncate(l.front, 60)}" (${l.lapses} lapses)`).join("\n")
     : "";
   const text =
     (note ? note + "\n\n" : "") +
     `Deck: ${title} (${slim.length} cards; ${dueCount} due, ${newCount} new)\n` +
     slim.map((c, i) => `${i + 1}. ${c.front}  ->  ${c.back}`).join("\n") +
     `\n\nAvailable decks: ${names.join(", ")}` +
-    lintText;
+    lintText +
+    leechText;
   return {
     content: [{ type: "text", text }],
     structuredContent: {
@@ -211,6 +221,7 @@ export function deckResult(
       newCount,
       quizDecks,
       ...(lint.length ? { lintFlags: lint } : {}),
+      ...(leeches.length ? { leeches } : {}),
     },
   };
 }

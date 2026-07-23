@@ -19,11 +19,12 @@ import type { CallToolResult, ReadResourceResult } from "@modelcontextprotocol/s
 import { z } from "zod";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { schedule, counts } from "./scheduling.js";
+import { schedule, counts, leechesOf } from "./scheduling.js";
 import {
   type Card,
   type DeckMap,
   type Tagged,
+  type LeechRow,
   DIST_DIR,
   loadDecks,
   loadDecksSync,
@@ -33,6 +34,7 @@ import {
   quizDeckNames,
   isCloze,
   deckResult,
+  truncate,
 } from "./decks.js";
 import { lintCard, lintCards } from "./lint.js";
 import { applyRefinement } from "./refine.js";
@@ -66,7 +68,13 @@ const DECK_OUTPUT = {
   newCount: z.number(),
   quizDecks: z.array(z.string()).optional(),
   lintFlags: z.array(z.object({ front: z.string(), reasons: z.array(z.string()) })).optional(),
+  leeches: z.array(z.object({ deck: z.string(), front: z.string(), lapses: z.number() })).optional(),
 };
+
+/** Tags a deck's leeches (see scheduling.ts isLeech) with the deck name, for display. */
+function leechRowsOf(deckName: string, cards: Card[]): LeechRow[] {
+  return leechesOf(cards).map((c) => ({ deck: deckName, front: c.front, lapses: c.srs?.lapses ?? 0 }));
+}
 
 /**
  * Creates the Memora MCP server with all tools and the flip-card UI.
@@ -107,6 +115,7 @@ export function createServer(): McpServer {
         dueCount,
         newCount,
         quizDecks: quizDeckNames(decks),
+        leeches: leechRowsOf(name, decks[name]),
       });
     },
   );
@@ -151,6 +160,7 @@ export function createServer(): McpServer {
         dueCount,
         newCount,
         quizDecks: quizDeckNames(decks),
+        leeches: matched.flatMap((n) => leechRowsOf(n, decks[n])),
       });
     },
   );
@@ -795,13 +805,15 @@ export function createServer(): McpServer {
       title: "Due Today",
       description:
         "Summarize what is due to review right now across all decks: per-deck and total " +
-        "due/new counts. Pull-based (call it to see the summary); it does not appear on its own.",
+        "due/new counts, plus any struggling cards (3+ lapses) worth refining. Pull-based " +
+        "(call it to see the summary); it does not appear on its own.",
       inputSchema: {},
       outputSchema: {
         date: z.string(),
         totalDue: z.number(),
         totalNew: z.number(),
         decks: z.array(z.object({ deck: z.string(), dueCount: z.number(), newCount: z.number() })),
+        leeches: z.array(z.object({ deck: z.string(), front: z.string(), lapses: z.number() })),
       },
     },
     async (): Promise<CallToolResult> => {
@@ -814,16 +826,24 @@ export function createServer(): McpServer {
       }));
       const totalDue = rows.reduce((a, r) => a + r.dueCount, 0);
       const totalNew = rows.reduce((a, r) => a + r.newCount, 0);
+      const leeches: LeechRow[] = Object.entries(decks).flatMap(([name, cards]) => leechRowsOf(name, cards));
       const lines = rows
         .filter((r) => r.dueCount > 0 || r.newCount > 0)
         .map((r) => `- ${r.deck}: ${r.dueCount} due, ${r.newCount} new`);
+      const shownLeeches = leeches.slice(0, 10);
+      const leechText = leeches.length
+        ? `\n\nStruggling cards (3+ lapses); consider refine_card to split or rewrite them:\n` +
+          shownLeeches.map((l) => `- [${l.deck}] "${truncate(l.front, 60)}" (${l.lapses} lapses)`).join("\n") +
+          (leeches.length > shownLeeches.length ? `\n+ ${leeches.length - shownLeeches.length} more` : "")
+        : "";
       const text =
         `Due today (${today}):\n` +
         (lines.length ? lines.join("\n") : "- nothing due or new") +
-        `\n\nTotal: ${totalDue} due, ${totalNew} new across ${rows.length} decks.`;
+        `\n\nTotal: ${totalDue} due, ${totalNew} new across ${rows.length} decks.` +
+        leechText;
       return {
         content: [{ type: "text", text }],
-        structuredContent: { date: today, totalDue, totalNew, decks: rows },
+        structuredContent: { date: today, totalDue, totalNew, decks: rows, leeches },
       };
     },
   );

@@ -81,3 +81,15 @@ export function counts(cards: Card[]): { dueCount: number; newCount: number } {
     newCount: cards.filter((c) => !c.due).length,
   };
 }
+
+/** Repeated forgetting past the point spaced repetition alone is helping. */
+const LEECH_LAPSES = 3;
+
+export function isLeech(card: Card): boolean {
+  return (card.srs?.lapses ?? 0) >= LEECH_LAPSES;
+}
+
+/** The leeches (see isLeech) within a set of cards. */
+export function leechesOf(cards: Card[]): Card[] {
+  return cards.filter(isLeech);
+}
