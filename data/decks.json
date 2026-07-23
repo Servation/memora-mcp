@@ -3,170 +3,107 @@
     {
       "front": "What is a token?",
       "back": "A chunk of text (~3/4 of a word) turned into a number the model works on",
-      "due": "2026-06-30",
-      "interval": 1,
-      "ease": 2.6,
-      "reps": 1
+      "due": "2026-06-30"
     },
     {
       "front": "What is the 'context window'?",
       "back": "How many tokens the model can hold at once",
-      "due": "2026-06-30",
-      "interval": 1,
-      "ease": 2.6,
-      "reps": 1
+      "due": "2026-06-30"
     },
     {
       "front": "In attention, what does the QUERY represent?",
       "back": "What a word is looking for",
-      "due": "2026-06-30",
-      "interval": 1,
-      "ease": 2.3,
-      "reps": 0
+      "due": "2026-06-30"
     },
     {
       "front": "In attention, what does the KEY represent?",
       "back": "What a word advertises about itself",
-      "due": "2026-06-30",
-      "interval": 1,
-      "ease": 2.1,
-      "reps": 0
+      "due": "2026-06-30"
     },
     {
       "front": "In attention, what does the VALUE represent?",
       "back": "The information a word hands over if attended to",
-      "ease": 2.1,
-      "reps": 0,
-      "interval": 1,
       "due": "2026-06-30"
     },
     {
       "front": "In one phrase, what does attention do?",
       "back": "Every word checks every other word for relevance",
-      "due": "2026-06-30",
-      "interval": 1,
-      "ease": 2.3,
-      "reps": 0
+      "due": "2026-06-30"
     },
     {
       "front": "Running several attention passes in parallel is called?",
       "back": "Multi-head attention",
-      "due": "2026-06-30",
-      "interval": 1,
-      "ease": 2.3,
-      "reps": 0
+      "due": "2026-06-30"
     },
     {
       "front": "Why are context windows expensive/limited?",
       "back": "Work grows with the square of the sequence length",
-      "due": "2026-06-30",
-      "interval": 1,
-      "ease": 2.3,
-      "reps": 0
+      "due": "2026-06-30"
     },
     {
       "front": "A decoder-only transformer generates text how?",
       "back": "One token at a time",
-      "due": "2026-06-30",
-      "interval": 1,
-      "ease": 2.3,
-      "reps": 0
+      "due": "2026-06-30"
     },
     {
       "front": "Training stage 1: learning patterns from huge text is called?",
       "back": "Pretraining",
-      "due": "2026-06-30",
-      "interval": 1,
-      "ease": 2.3,
-      "reps": 0
+      "due": "2026-06-30"
     },
     {
       "front": "What game does a model play during pretraining?",
       "back": "Predict the next token",
-      "due": "2026-06-30",
-      "interval": 1,
-      "ease": 2.3,
-      "reps": 0
+      "due": "2026-06-30"
     },
     {
       "front": "Training stage that teaches instruction-following?",
       "back": "Supervised fine-tuning (SFT)",
-      "due": "2026-06-30",
-      "interval": 1,
-      "ease": 2.3,
-      "reps": 0
+      "due": "2026-06-30"
     },
     {
       "front": "Training stage that aligns to human preferences?",
       "back": "RLHF (or DPO)",
-      "due": "2026-06-30",
-      "interval": 1,
-      "ease": 2.3,
-      "reps": 0
+      "due": "2026-06-30"
     },
     {
       "front": "What does 'inference' mean?",
       "back": "Running the finished (frozen) model to generate text",
-      "due": "2026-06-30",
-      "interval": 1,
-      "ease": 2.3,
-      "reps": 0
+      "due": "2026-06-30"
     },
     {
       "front": "Inference phase that processes the whole prompt at once?",
       "back": "Prefill",
-      "due": "2026-06-30",
-      "interval": 1,
-      "ease": 2.3,
-      "reps": 0
+      "due": "2026-06-30"
     },
     {
       "front": "Inference phase that writes output one token at a time?",
       "back": "Decode",
-      "due": "2026-06-30",
-      "interval": 1,
-      "ease": 2.3,
-      "reps": 0
+      "due": "2026-06-30"
     },
     {
       "front": "What is quantization?",
       "back": "Storing weights in fewer bits to shrink the model",
-      "due": "2026-06-30",
-      "interval": 1,
-      "ease": 2.3,
-      "reps": 0
+      "due": "2026-06-30"
     },
     {
       "front": "Quantization's main tradeoff?",
       "back": "Smaller/faster vs slight quality loss",
-      "due": "2026-06-30",
-      "interval": 1,
-      "ease": 2.3,
-      "reps": 0
+      "due": "2026-06-30"
     },
     {
       "front": "GGUF is a [what]?",
       "back": "File format for quantized models",
-      "due": "2026-06-30",
-      "interval": 1,
-      "ease": 2.3,
-      "reps": 0
+      "due": "2026-06-30"
     },
     {
       "front": "What does the KV cache store?",
       "back": "Keys and Values of previous tokens during decode",
-      "due": "2026-06-30",
-      "interval": 1,
-      "ease": 2.3,
-      "reps": 0
+      "due": "2026-06-30"
     },
     {
       "front": "Why does long context get heavy at runtime?",
       "back": "The KV cache grows with length and becomes the bottleneck",
-      "due": "2026-06-30",
-      "interval": 1,
-      "ease": 2.3,
-      "reps": 0
+      "due": "2026-06-30"
     },
     {
       "front": "Batching improves what?",
@@ -183,6 +120,1025 @@
     {
       "front": "Which layer is Jeff's hands-on LLM experience?",
       "back": "Application/integration plus running models locally"
+    }
+  ],
+  "MCP::Core Concepts": [
+    {
+      "front": "What does MCP stand for?",
+      "back": "Model Context Protocol"
+    },
+    {
+      "front": "MCP clients and servers exchange messages in which format?",
+      "back": "JSON-RPC"
+    },
+    {
+      "front": "Which MCP primitive exposes callable functions to the model?",
+      "back": "Tools"
+    },
+    {
+      "front": "Which MCP primitive exposes readable data addressed by URI?",
+      "back": "Resources"
+    },
+    {
+      "front": "Which local transport does Claude Desktop use to launch an MCP server?",
+      "back": "stdio"
+    },
+    {
+      "front": "Which MCP transport serves the protocol over HTTP?",
+      "back": "Streamable HTTP"
+    },
+    {
+      "front": "A reusable, server-provided prompt template is the MCP primitive called a [...].",
+      "back": "Prompt"
+    }
+  ],
+  "MCP::Apps Extension": [
+    {
+      "front": "MCP Apps render their UI inside what kind of iframe?",
+      "back": "Sandboxed"
+    },
+    {
+      "front": "An MCP App declares its UI through which URI scheme?",
+      "back": "ui://"
+    },
+    {
+      "front": "Which SEP number specifies the MCP Apps extension?",
+      "back": "SEP-1865"
+    },
+    {
+      "front": "An MCP App UI talks back to the host using which protocol?",
+      "back": "JSON-RPC"
+    },
+    {
+      "front": "Which host method does a UI call to send results back to the model?",
+      "back": "updateModelContext"
+    },
+    {
+      "front": "Memora bundles its whole React UI into a single [...] file.",
+      "back": "HTML"
+    }
+  ],
+  "Transformers::Attention": [
+    {
+      "front": "Self-attention computes weights from which three vectors?",
+      "back": "Query, Key, Value"
+    },
+    {
+      "front": "In scaled dot-product attention, the scores are divided by what?",
+      "back": "Square root of d_k"
+    },
+    {
+      "front": "Running attention in parallel representation subspaces is called [...] attention.",
+      "back": "Multi-head"
+    },
+    {
+      "front": "What gives a Transformer information about token order?",
+      "back": "Positional encoding"
+    },
+    {
+      "front": "Which 2017 paper introduced the Transformer?",
+      "back": "Attention Is All You Need"
+    },
+    {
+      "front": "Full self-attention scales how with sequence length n?",
+      "back": "Quadratic"
+    },
+    {
+      "front": "Attention applies which function to turn scores into weights?",
+      "back": "Softmax",
+      "due": "2026-06-30",
+      "srs": {
+        "due": "2026-06-30T23:46:26.721Z",
+        "stability": 0.212,
+        "difficulty": 6.413,
+        "elapsed_days": 0,
+        "scheduled_days": 1,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-29T23:46:26.721Z"
+      }
+    }
+  ],
+  "Transformers::Quiz": [
+    {
+      "front": "In scaled dot-product attention, what are the scores divided by before the softmax?",
+      "back": "The square root of the key dimension",
+      "options": [
+        "The square root of the key dimension",
+        "The number of attention heads",
+        "The sequence length",
+        "The embedding mean"
+      ]
+    },
+    {
+      "front": "What is the main purpose of multi-head attention?",
+      "back": "Attend to different representation subspaces",
+      "options": [
+        "Attend to different representation subspaces",
+        "Shrink the vocabulary",
+        "Replace positional encoding",
+        "Compress the context window"
+      ]
+    },
+    {
+      "front": "Why do Transformers need positional encodings?",
+      "back": "Self-attention is order-invariant",
+      "options": [
+        "Self-attention is order-invariant",
+        "To tokenize the input",
+        "To reduce parameters",
+        "To normalize gradients"
+      ]
+    },
+    {
+      "front": "What is the time complexity of full self-attention in sequence length n?",
+      "back": "O(n^2)",
+      "due": "2026-07-01",
+      "srs": {
+        "due": "2026-07-01T23:46:40.893Z",
+        "stability": 2.307,
+        "difficulty": 2.118,
+        "elapsed_days": 0,
+        "scheduled_days": 2,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-29T23:46:40.893Z"
+      },
+      "options": [
+        "O(n^2)",
+        "O(n log n)",
+        "O(n)",
+        "O(1)"
+      ]
+    },
+    {
+      "front": "Which paper introduced the Transformer architecture?",
+      "back": "Attention Is All You Need",
+      "options": [
+        "Attention Is All You Need",
+        "BERT",
+        "GPT-3",
+        "ResNet"
+      ]
+    }
+  ],
+  "Crypto Trading::Risk Management": [
+    {
+      "front": "An automatic order that caps a trade's loss is called a [...].",
+      "back": "Stop-loss"
+    },
+    {
+      "front": "The peak-to-trough decline of an account's equity is called [...].",
+      "back": "Drawdown"
+    },
+    {
+      "front": "Choosing how much capital to risk on a single trade is called [...] sizing.",
+      "back": "Position"
+    },
+    {
+      "front": "Risk-adjusted return is most commonly measured by which ratio?",
+      "back": "Sharpe ratio"
+    },
+    {
+      "front": "A common rule-of-thumb maximum risk per trade is what percent of equity?",
+      "back": "1-2%"
+    },
+    {
+      "front": "Spreading capital across uncorrelated assets to reduce risk is called [...].",
+      "back": "Diversification"
+    }
+  ],
+  "Crypto Trading::Position Sizing Quiz": [
+    {
+      "front": "If you risk 1% of a $10,000 account on a trade, how much is at risk?",
+      "back": "$100",
+      "options": [
+        "$100",
+        "$10",
+        "$1,000",
+        "$1"
+      ]
+    },
+    {
+      "front": "What does a stop-loss primarily control?",
+      "back": "Downside loss per trade",
+      "options": [
+        "Downside loss per trade",
+        "Total upside potential",
+        "Exchange fees",
+        "Entry slippage"
+      ]
+    },
+    {
+      "front": "For a fixed dollar risk, position size varies how with the stop distance?",
+      "back": "Inversely",
+      "options": [
+        "Inversely",
+        "Directly",
+        "Not at all",
+        "Exponentially"
+      ]
+    },
+    {
+      "front": "Maximum drawdown measures what?",
+      "back": "Largest peak-to-trough equity drop",
+      "options": [
+        "Largest peak-to-trough equity drop",
+        "Average daily return",
+        "Win rate",
+        "Total number of trades"
+      ]
+    }
+  ],
+  "Interview Prep::Behavioral::Anchors": [
+    {
+      "front": "Anchor A (Cassandra→Mongo): the system + scale?",
+      "back": "Internal audit app, 1M+ transactions/day",
+      "due": "2026-07-02",
+      "srs": {
+        "due": "2026-07-02T04:20:18.171Z",
+        "stability": 2.307,
+        "difficulty": 2.118,
+        "elapsed_days": 0,
+        "scheduled_days": 2,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:20:18.171Z"
+      }
+    },
+    {
+      "front": "Anchor A: why was Cassandra failing?",
+      "back": "Wrong fit for a read-heavy load",
+      "due": "2026-07-02",
+      "srs": {
+        "due": "2026-07-02T04:19:36.705Z",
+        "stability": 2.307,
+        "difficulty": 2.118,
+        "elapsed_days": 0,
+        "scheduled_days": 2,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:19:36.705Z"
+      }
+    },
+    {
+      "front": "Anchor A: the result number?",
+      "back": "10s+ timeouts → under 1s",
+      "due": "2026-07-02",
+      "srs": {
+        "due": "2026-07-02T04:16:16.664Z",
+        "stability": 2.307,
+        "difficulty": 2.118,
+        "elapsed_days": 0,
+        "scheduled_days": 2,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:16:16.664Z"
+      }
+    },
+    {
+      "front": "Anchor A: your role (don't overclaim)?",
+      "back": "Contributor, not lead",
+      "due": "2026-07-02",
+      "srs": {
+        "due": "2026-07-02T04:14:50.130Z",
+        "stability": 2.307,
+        "difficulty": 2.118,
+        "elapsed_days": 0,
+        "scheduled_days": 2,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:14:50.130Z"
+      }
+    },
+    {
+      "front": "Anchor A: your 'I' actions?",
+      "back": "Rewrote queries, built/updated APIs, validated data, load-tested (JMeter/K8s)",
+      "due": "2026-07-02",
+      "srs": {
+        "due": "2026-07-02T04:16:08.975Z",
+        "stability": 2.307,
+        "difficulty": 2.118,
+        "elapsed_days": 0,
+        "scheduled_days": 2,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:16:08.975Z"
+      }
+    },
+    {
+      "front": "Anchor B (LLM IDE assistant): how did you get on it?",
+      "back": "Manager put me on a broken prototype",
+      "due": "2026-07-02",
+      "srs": {
+        "due": "2026-07-02T04:19:14.621Z",
+        "stability": 2.307,
+        "difficulty": 2.118,
+        "elapsed_days": 0,
+        "scheduled_days": 2,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:19:14.621Z"
+      }
+    },
+    {
+      "front": "Anchor B: the prototype's 3 problems?",
+      "back": "Popup-only gen, broken chat, context-blind completions",
+      "due": "2026-07-01",
+      "srs": {
+        "due": "2026-07-01T04:14:03.334Z",
+        "stability": 0.212,
+        "difficulty": 6.413,
+        "elapsed_days": 0,
+        "scheduled_days": 1,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:14:03.334Z"
+      }
+    },
+    {
+      "front": "Anchor B: the two result numbers?",
+      "back": "~40% better generation; 10k+ engineers",
+      "due": "2026-07-02",
+      "srs": {
+        "due": "2026-07-02T04:16:32.082Z",
+        "stability": 2.307,
+        "difficulty": 2.118,
+        "elapsed_days": 0,
+        "scheduled_days": 2,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:16:32.082Z"
+      }
+    },
+    {
+      "front": "Anchor B: keep the two numbers…?",
+      "back": "Separate (40% = my eval, 10k = adoption)",
+      "due": "2026-07-02",
+      "srs": {
+        "due": "2026-07-02T04:20:07.704Z",
+        "stability": 2.307,
+        "difficulty": 2.118,
+        "elapsed_days": 0,
+        "scheduled_days": 2,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:20:07.704Z"
+      }
+    },
+    {
+      "front": "Anchor B: how did your eval score the code?",
+      "back": "Similarity + perplexity vs. ground truth",
+      "due": "2026-07-02",
+      "srs": {
+        "due": "2026-07-02T04:12:47.754Z",
+        "stability": 2.307,
+        "difficulty": 2.118,
+        "elapsed_days": 0,
+        "scheduled_days": 2,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:12:47.754Z"
+      }
+    },
+    {
+      "front": "Anchor C (no manager): the hook line?",
+      "back": "No direction, so I created my own",
+      "due": "2026-07-02",
+      "srs": {
+        "due": "2026-07-02T04:15:42.890Z",
+        "stability": 2.307,
+        "difficulty": 2.118,
+        "elapsed_days": 0,
+        "scheduled_days": 2,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:15:42.890Z"
+      }
+    },
+    {
+      "front": "Anchor C: the situation?",
+      "back": "First SWE job, manager left at 3 months, team offshore",
+      "due": "2026-07-02",
+      "srs": {
+        "due": "2026-07-02T04:15:54.860Z",
+        "stability": 2.307,
+        "difficulty": 2.118,
+        "elapsed_days": 0,
+        "scheduled_days": 2,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:15:54.860Z"
+      }
+    },
+    {
+      "front": "Anchor C: the results?",
+      "back": "First PR in ~2 weeks; onboarded most new hires; 2 references",
+      "due": "2026-07-02",
+      "srs": {
+        "due": "2026-07-02T04:15:19.109Z",
+        "stability": 2.307,
+        "difficulty": 2.118,
+        "elapsed_days": 0,
+        "scheduled_days": 2,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:15:19.109Z"
+      }
+    },
+    {
+      "front": "Anchor C: which two offered references?",
+      "back": "Lead eng manager + the busy coworker",
+      "due": "2026-07-02",
+      "srs": {
+        "due": "2026-07-02T04:19:26.815Z",
+        "stability": 2.307,
+        "difficulty": 2.118,
+        "elapsed_days": 0,
+        "scheduled_days": 2,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:19:26.815Z"
+      }
+    },
+    {
+      "front": "Pitch: what do you lead with?",
+      "back": "The AI edge (LLM/RAG/agents)",
+      "due": "2026-07-01",
+      "srs": {
+        "due": "2026-07-01T04:13:03.743Z",
+        "stability": 0.212,
+        "difficulty": 6.413,
+        "elapsed_days": 0,
+        "scheduled_days": 1,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:13:03.743Z"
+      }
+    },
+    {
+      "front": "Pitch: how do you end it?",
+      "back": "What you want + location, then stop",
+      "due": "2026-07-01",
+      "srs": {
+        "due": "2026-07-01T04:16:57.676Z",
+        "stability": 0.212,
+        "difficulty": 6.413,
+        "elapsed_days": 0,
+        "scheduled_days": 1,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:16:57.676Z"
+      }
+    },
+    {
+      "front": "Gap answer: the structure?",
+      "back": "Contract ended Aug 2025 → pivot to Kindred → stop",
+      "due": "2026-07-02",
+      "srs": {
+        "due": "2026-07-02T04:19:49.741Z",
+        "stability": 2.307,
+        "difficulty": 2.118,
+        "elapsed_days": 0,
+        "scheduled_days": 2,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:19:49.741Z"
+      }
+    },
+    {
+      "front": "Salary range to say (CA role)?",
+      "back": "$130k–$160k base",
+      "due": "2026-07-01",
+      "srs": {
+        "due": "2026-07-01T04:12:19.634Z",
+        "stability": 0.212,
+        "difficulty": 6.413,
+        "elapsed_days": 0,
+        "scheduled_days": 1,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:12:19.634Z"
+      }
+    },
+    {
+      "front": "Salary range (fully remote)?",
+      "back": "$120k–$150k base",
+      "due": "2026-07-01",
+      "srs": {
+        "due": "2026-07-01T04:12:32.104Z",
+        "stability": 0.212,
+        "difficulty": 6.413,
+        "elapsed_days": 0,
+        "scheduled_days": 1,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:12:32.104Z"
+      }
+    },
+    {
+      "front": "Salary: your first move?",
+      "back": "Deflect — ask their budgeted range",
+      "due": "2026-07-01",
+      "srs": {
+        "due": "2026-07-01T04:11:48.175Z",
+        "stability": 0.212,
+        "difficulty": 6.413,
+        "elapsed_days": 0,
+        "scheduled_days": 1,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:11:48.175Z"
+      }
+    },
+    {
+      "front": "STAR checklist: S+T length?",
+      "back": "Under ~3 sentences combined",
+      "due": "2026-07-01",
+      "srs": {
+        "due": "2026-07-01T04:15:08.152Z",
+        "stability": 0.212,
+        "difficulty": 6.413,
+        "elapsed_days": 0,
+        "scheduled_days": 1,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:15:08.152Z"
+      }
+    },
+    {
+      "front": "STAR checklist: Action voice?",
+      "back": "Mostly 'I', not 'we'",
+      "due": "2026-07-02",
+      "srs": {
+        "due": "2026-07-02T04:16:40.087Z",
+        "stability": 2.307,
+        "difficulty": 2.118,
+        "elapsed_days": 0,
+        "scheduled_days": 2,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:16:40.087Z"
+      }
+    },
+    {
+      "front": "STAR checklist: how to end?",
+      "back": "On a number or concrete outcome",
+      "due": "2026-07-01",
+      "srs": {
+        "due": "2026-07-01T04:12:06.706Z",
+        "stability": 0.212,
+        "difficulty": 6.413,
+        "elapsed_days": 0,
+        "scheduled_days": 1,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:12:06.706Z"
+      }
+    },
+    {
+      "front": "STAR checklist: time limit?",
+      "back": "Under ~90 seconds",
+      "due": "2026-07-02",
+      "srs": {
+        "due": "2026-07-02T04:20:23.838Z",
+        "stability": 2.307,
+        "difficulty": 2.118,
+        "elapsed_days": 0,
+        "scheduled_days": 2,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:20:23.838Z"
+      }
+    }
+  ],
+  "Interview Prep::Behavioral::Quiz": [
+    {
+      "front": "Anchor A: an interviewer digs into your role on the migration. What do you say?",
+      "back": "I was a contributor; I owned the query rewrites and data validation",
+      "due": "2026-07-02",
+      "srs": {
+        "due": "2026-07-02T04:20:54.315Z",
+        "stability": 2.307,
+        "difficulty": 2.118,
+        "elapsed_days": 0,
+        "scheduled_days": 2,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:20:54.315Z"
+      },
+      "options": [
+        "I led the whole migration",
+        "I was a contributor; I owned the query rewrites and data validation",
+        "I designed the entire data layer",
+        "I managed the migration team"
+      ]
+    },
+    {
+      "front": "Why was Cassandra the wrong fit for the audit system?",
+      "back": "It was a poor fit for the read-heavy access pattern",
+      "due": "2026-07-02",
+      "srs": {
+        "due": "2026-07-02T04:21:02.891Z",
+        "stability": 2.307,
+        "difficulty": 2.118,
+        "elapsed_days": 0,
+        "scheduled_days": 2,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:21:02.891Z"
+      },
+      "options": [
+        "It was too expensive",
+        "It was a poor fit for the read-heavy access pattern",
+        "It had no encryption",
+        "It couldn't handle writes"
+      ]
+    },
+    {
+      "front": "Anchor B: how should you present the ~40% and the 10k+ figures?",
+      "back": "Keep them separate: 40% = eval quality, 10k+ = adoption",
+      "due": "2026-07-02",
+      "srs": {
+        "due": "2026-07-02T04:22:11.602Z",
+        "stability": 2.307,
+        "difficulty": 2.118,
+        "elapsed_days": 0,
+        "scheduled_days": 2,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:22:11.602Z"
+      },
+      "options": [
+        "Say the 40% improvement caused the 10k adoption",
+        "Keep them separate: 40% = eval quality, 10k+ = adoption",
+        "Combine them into one headline number",
+        "Lead with 10k and drop the 40%"
+      ]
+    },
+    {
+      "front": "Anchor B: the IDE-extensions work and the code-generation eval are...",
+      "back": "The same project, never split them into two wins",
+      "due": "2026-07-01",
+      "srs": {
+        "due": "2026-07-01T04:24:53.500Z",
+        "stability": 0.212,
+        "difficulty": 6.413,
+        "elapsed_days": 0,
+        "scheduled_days": 1,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:24:53.500Z"
+      },
+      "options": [
+        "Two separate achievements you can list apart",
+        "The same project, never split them into two wins",
+        "Unrelated pieces of work",
+        "Sequential projects done years apart"
+      ]
+    },
+    {
+      "front": "How should you OPEN Story C (no manager)?",
+      "back": "\"No direction, so I created my own\"",
+      "due": "2026-07-02",
+      "srs": {
+        "due": "2026-07-02T04:25:01.612Z",
+        "stability": 2.307,
+        "difficulty": 2.118,
+        "elapsed_days": 0,
+        "scheduled_days": 2,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:25:01.612Z"
+      },
+      "options": [
+        "\"I was lost as a new grad\"",
+        "\"No direction, so I created my own\"",
+        "\"My manager abandoned me\"",
+        "\"I had no support at all\""
+      ]
+    },
+    {
+      "front": "Recruiter asks your salary expectation. What's your first move?",
+      "back": "Deflect: ask what range they've budgeted",
+      "due": "2026-07-02",
+      "srs": {
+        "due": "2026-07-02T04:25:08.462Z",
+        "stability": 2.307,
+        "difficulty": 2.118,
+        "elapsed_days": 0,
+        "scheduled_days": 2,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:25:08.462Z"
+      },
+      "options": [
+        "Give your single target number",
+        "Deflect: ask what range they've budgeted",
+        "Say you're flexible on anything",
+        "Refuse to discuss it"
+      ]
+    },
+    {
+      "front": "If pushed for a salary number on a California role, what range do you give?",
+      "back": "$130k-$160k base",
+      "due": "2026-07-02",
+      "srs": {
+        "due": "2026-07-02T04:25:14.558Z",
+        "stability": 2.307,
+        "difficulty": 2.118,
+        "elapsed_days": 0,
+        "scheduled_days": 2,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:25:14.558Z"
+      },
+      "options": [
+        "$90k-$110k base",
+        "$130k-$160k base",
+        "$170k-$200k base",
+        "$110k-$120k base"
+      ]
+    },
+    {
+      "front": "Best structure for the \"why did you leave Apple\" answer?",
+      "back": "Contract ended Aug 2025, pivot to Kindred, then stop",
+      "due": "2026-07-02",
+      "srs": {
+        "due": "2026-07-02T04:25:22.221Z",
+        "stability": 2.307,
+        "difficulty": 2.118,
+        "elapsed_days": 0,
+        "scheduled_days": 2,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:25:22.221Z"
+      },
+      "options": [
+        "Explain the contract politics in detail",
+        "Contract ended Aug 2025, pivot to Kindred, then stop",
+        "Apologize for the employment gap",
+        "Blame Wipro for ending it"
+      ]
+    },
+    {
+      "front": "What's the main MISTAKE people make with the gap answer?",
+      "back": "Stopping after \"my contract ended\" and letting silence make it feel like a problem",
+      "due": "2026-07-02",
+      "srs": {
+        "due": "2026-07-02T04:25:31.467Z",
+        "stability": 2.307,
+        "difficulty": 2.118,
+        "elapsed_days": 0,
+        "scheduled_days": 2,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:25:31.467Z"
+      },
+      "options": [
+        "Mentioning the contract at all",
+        "Stopping after \"my contract ended\" and letting silence make it feel like a problem",
+        "Mentioning a project like Kindred",
+        "Giving any dates"
+      ]
+    },
+    {
+      "front": "In the Action part of a STAR story, you should mostly speak in...",
+      "back": "\"I\"",
+      "due": "2026-07-02",
+      "srs": {
+        "due": "2026-07-02T04:25:39.793Z",
+        "stability": 2.307,
+        "difficulty": 2.118,
+        "elapsed_days": 0,
+        "scheduled_days": 2,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:25:39.793Z"
+      },
+      "options": [
+        "\"we\"",
+        "\"I\"",
+        "\"the team\"",
+        "\"they\""
+      ]
+    },
+    {
+      "front": "What should you LEAD your 2-minute pitch with?",
+      "back": "Your AI edge (LLM / RAG / agents)",
+      "due": "2026-07-02",
+      "srs": {
+        "due": "2026-07-02T04:25:49.880Z",
+        "stability": 2.307,
+        "difficulty": 2.118,
+        "elapsed_days": 0,
+        "scheduled_days": 2,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:25:49.880Z"
+      },
+      "options": [
+        "Your education and degree",
+        "Your AI edge (LLM / RAG / agents)",
+        "Your location",
+        "A flat list of every tech in your stack"
+      ]
+    },
+    {
+      "front": "How should the 2-minute pitch END?",
+      "back": "What you want plus location, then stop",
+      "due": "2026-07-02",
+      "srs": {
+        "due": "2026-07-02T04:26:04.991Z",
+        "stability": 2.307,
+        "difficulty": 2.118,
+        "elapsed_days": 0,
+        "scheduled_days": 2,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:26:04.991Z"
+      },
+      "options": [
+        "List a few more skills",
+        "What you want plus location, then stop",
+        "Ask directly for the job",
+        "Mention your weaknesses"
+      ]
+    },
+    {
+      "front": "What makes a strong \"greatest weakness\" answer?",
+      "back": "A real weakness paired with an in-progress fix",
+      "due": "2026-07-02",
+      "srs": {
+        "due": "2026-07-02T04:26:24.013Z",
+        "stability": 2.307,
+        "difficulty": 2.118,
+        "elapsed_days": 0,
+        "scheduled_days": 2,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-06-30T04:26:24.013Z"
+      },
+      "options": [
+        "A fake weakness that's secretly a brag",
+        "A real weakness paired with an in-progress fix",
+        "Claiming you have no real weakness",
+        "A weakness unrelated to work"
+      ]
+    }
+  ],
+  "Interview Prep::LeetCode::Patterns": [
+    {
+      "front": "Signal: sorted array, find a pair or triplet by value?",
+      "back": "Two Pointers"
+    },
+    {
+      "front": "Signal: longest/shortest contiguous subarray or substring?",
+      "back": "Sliding Window"
+    },
+    {
+      "front": "Signal: need O(1) lookup of seen values or counts?",
+      "back": "Hash Map"
+    },
+    {
+      "front": "Signal: sorted input, find target or boundary in O(log n)?",
+      "back": "Binary Search"
+    },
+    {
+      "front": "Signal: shortest path or level-by-level in tree/graph?",
+      "back": "BFS"
+    },
+    {
+      "front": "Signal: explore all paths / connected components?",
+      "back": "DFS"
+    },
+    {
+      "front": "Signal: matching pairs, nesting, or monotonic next-greater?",
+      "back": "Stack"
+    },
+    {
+      "front": "Signal: top-k or running min/max from a stream?",
+      "back": "Heap"
+    },
+    {
+      "front": "Signal: overlapping subproblems + optimal substructure?",
+      "back": "Dynamic Programming"
+    },
+    {
+      "front": "Signal: build all combinations/permutations, prune invalid?",
+      "back": "Backtracking"
+    },
+    {
+      "front": "Signal: merge, insert, or overlap on ranges?",
+      "back": "Intervals"
+    },
+    {
+      "front": "Sliding Window: when do you shrink the window?",
+      "back": "When it violates the constraint"
+    },
+    {
+      "front": "Two Pointers (Dutch flag): which pointer does NOT advance on a high-swap?",
+      "back": "mid"
+    }
+  ],
+  "Interview Prep::System Design::Concepts": [
+    {
+      "front": "Why cache at all?",
+      "back": "Cut read latency + DB load"
+    },
+    {
+      "front": "Cache-aside read: what happens on a miss?",
+      "back": "Read DB, then populate the cache"
+    },
+    {
+      "front": "The two hard problems with caching?",
+      "back": "Invalidation + staleness"
+    },
+    {
+      "front": "How do you bound cache staleness?",
+      "back": "TTL on entries"
+    },
+    {
+      "front": "Cache stampede: what is it?",
+      "back": "Many misses hit the DB at once on expiry"
     }
   ]
 }
