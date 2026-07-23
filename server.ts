@@ -164,9 +164,20 @@ export function createServer(): McpServer {
         "3. Active recall: make the front a specific question (not 'Explain X'), or a cloze " +
         "deletion: write the blank as \"[...]\" in the front and the hidden term as the back " +
         "(e.g. front \"The Transformer was introduced in [...].\", back \"2017\").\n" +
-        "4. Unambiguous: each front must point to exactly one correct answer.\n\n" +
-        "Set reverse=true to also add the back->front version of each non-cloze card (useful " +
-        "for vocabulary or term/definition pairs that should be drilled both ways).",
+        "4. Unambiguous: each front must point to exactly one correct answer.\n" +
+        "5. No answer leakage: the front must not already contain or paraphrase the back's " +
+        "text; if answering the front is possible without recalling anything, rewrite it.\n" +
+        "6. Not yes/no: avoid true/false-shaped fronts (\"Is X...?\", \"Does X...?\"); ask " +
+        "what/which/why/when instead so the answer can't be guessed at 50/50.\n" +
+        "7. Prefer application over definition: where the material supports it, phrase the " +
+        "front as a scenario or reasoning question (\"When would you use X over Y?\", \"Why " +
+        "does X happen?\", \"What breaks if you skip X?\") rather than a bare \"What is X?\" " +
+        "Plain definition/cloze cards are still right for atomic facts with no natural " +
+        "application framing (names, dates, single terms).\n\n" +
+        "Set reverse=true to also add the back->front version of each non-cloze card. This is " +
+        "most useful for vocabulary and term/definition pairs where both directions are worth " +
+        "drilling; skip it for application-style cards where the reverse direction wouldn't " +
+        "make sense as its own question.",
       inputSchema: {
         deck_name: z.string().describe("Name for the deck to create or add to (\"::\" nests it)."),
         cards: z
@@ -230,9 +241,15 @@ export function createServer(): McpServer {
         "the user's request or the conversation, then display it for review. Use \"::\" in " +
         "deck_name to nest under a category. Persists to data/decks.json and is reviewed like " +
         "flashcards with spaced repetition.\n\n" +
-        "Each question: a clear, specific prompt; 3 to 4 concise options with exactly ONE " +
-        "correct answer and plausible (not obviously wrong) distractors. The answer must match " +
-        "one of the options exactly.",
+        "Follow the same card-quality rules as create_deck, adapted for multiple choice:\n" +
+        "1. Atomic: each question tests exactly one fact or concept.\n" +
+        "2. No leakage: the question stem must not already contain or paraphrase the answer.\n" +
+        "3. Not yes/no: avoid true/false-shaped stems; ask what/which/why/when instead.\n" +
+        "4. Prefer application phrasing (\"Which approach would you use when...\", \"Why does " +
+        "X fail when...\") over bare definitions, where the material supports it.\n" +
+        "5. 3 to 4 concise options with exactly ONE correct answer and plausible (not " +
+        "obviously wrong, and never \"all/none of the above\") distractors. The answer must " +
+        "match one of the options exactly.",
       inputSchema: {
         deck_name: z.string().describe("Name for the quiz deck to create or add to (\"::\" nests it)."),
         questions: z
@@ -334,8 +351,10 @@ export function createServer(): McpServer {
       title: "Edit Card",
       description:
         "Edit a card's front and/or back in a deck, identified by its current front text, " +
-        "then re-render the deck. Keep edits within Memora's card-quality rules (atomic, " +
-        "concise 1-5 word answers, unambiguous).",
+        "then re-render the deck. Keep edits within Memora's card-quality rules: atomic (one " +
+        "fact per card), concise 1-5 word answers, unambiguous, no answer leakage in the " +
+        "front, not phrased as yes/no, and prefer application phrasing (\"when would you use " +
+        "X over Y\", \"why does X happen\") over pure definitions where it fits.",
       inputSchema: {
         deck_name: z.string().describe("Deck the card belongs to."),
         front: z.string().describe("The card's CURRENT front text (identifies the card to edit)."),
