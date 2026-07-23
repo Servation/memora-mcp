@@ -69,7 +69,11 @@ const DECK_OUTPUT = {
   quizDecks: z.array(z.string()).optional(),
   lintFlags: z.array(z.object({ front: z.string(), reasons: z.array(z.string()) })).optional(),
   leeches: z.array(z.object({ deck: z.string(), front: z.string(), lapses: z.number() })).optional(),
+  remainingCount: z.number().optional(),
 };
+
+/** Default cap on cards returned in a single study/review session (see the `limit` param). */
+const DEFAULT_SESSION_LIMIT = 20;
 
 /** Tags a deck's leeches (see scheduling.ts isLeech) with the deck name, for display. */
 function leechRowsOf(deckName: string, cards: Card[]): LeechRow[] {
@@ -95,27 +99,40 @@ export function createServer(): McpServer {
         "flip-card review (due cards first). Available decks: " +
         startupDecks.map((d) => `"${d}"`).join(", ") +
         ". Deck names use \"::\" to form a category tree; use the study tool to review a " +
-        "whole category. Decks are read live from data/decks.json.",
+        "whole category. Decks are read live from data/decks.json. Sessions are capped at " +
+        `${DEFAULT_SESSION_LIMIT} cards by default (see limit) so a large deck doesn't dump ` +
+        "everything at once; the result reports how many cards remain.",
       inputSchema: {
         deck_name: z
           .string()
           .optional()
           .describe("Deck to review. Omit or pass an unknown name to get the first available deck."),
+        limit: z
+          .number()
+          .int()
+          .min(1)
+          .max(1000)
+          .optional()
+          .describe(`Max cards in this session. Default ${DEFAULT_SESSION_LIMIT}.`),
       },
       outputSchema: DECK_OUTPUT,
       _meta: { ui: { resourceUri: RESOURCE_URI } },
     },
-    async ({ deck_name }): Promise<CallToolResult> => {
+    async ({ deck_name, limit }): Promise<CallToolResult> => {
       const decks = await loadDecks();
       const names = Object.keys(decks);
       const name = deck_name && decks[deck_name] ? deck_name : names[0];
       const tagged: Tagged[] = decks[name].map((c) => ({ card: c, deck: name }));
       const { dueCount, newCount } = counts(decks[name]);
-      return deckResult(name, orderAndSlim(tagged), names, {
+      const ordered = orderAndSlim(tagged);
+      const cap = limit ?? DEFAULT_SESSION_LIMIT;
+      const shown = ordered.slice(0, cap);
+      return deckResult(name, shown, names, {
         dueCount,
         newCount,
         quizDecks: quizDeckNames(decks),
         leeches: leechRowsOf(name, decks[name]),
+        remaining: ordered.length - shown.length,
       });
     },
   );
@@ -130,17 +147,26 @@ export function createServer(): McpServer {
         "Study every card under a category node of the deck tree. Deck names use \"::\" to " +
         "nest (e.g. \"LLM::Attention\"); studying a node reviews all decks at or under that " +
         "path, merged and shuffled into one session. Omit path to study all decks. Each card " +
-        "stays attributed to its source deck.",
+        "stays attributed to its source deck. Sessions are capped at " +
+        `${DEFAULT_SESSION_LIMIT} cards by default (see limit) so a big category doesn't dump ` +
+        "everything at once; the result reports how many cards remain.",
       inputSchema: {
         path: z
           .string()
           .optional()
           .describe("Category path, e.g. \"LLM\" or \"LLM::Attention\". Omit to study all decks."),
+        limit: z
+          .number()
+          .int()
+          .min(1)
+          .max(1000)
+          .optional()
+          .describe(`Max cards in this session. Default ${DEFAULT_SESSION_LIMIT}.`),
       },
       outputSchema: DECK_OUTPUT,
       _meta: { ui: { resourceUri: RESOURCE_URI } },
     },
-    async ({ path: nodePath }): Promise<CallToolResult> => {
+    async ({ path: nodePath, limit }): Promise<CallToolResult> => {
       const decks = await loadDecks();
       const names = Object.keys(decks);
       const prefix = (nodePath ?? "").trim();
@@ -156,11 +182,15 @@ export function createServer(): McpServer {
       const title = prefix
         ? `${prefix} (${matched.length} deck${matched.length > 1 ? "s" : ""})`
         : `All decks (${matched.length})`;
-      return deckResult(title, orderAndSlim(tagged), names, {
+      const ordered = orderAndSlim(tagged);
+      const cap = limit ?? DEFAULT_SESSION_LIMIT;
+      const shown = ordered.slice(0, cap);
+      return deckResult(title, shown, names, {
         dueCount,
         newCount,
         quizDecks: quizDeckNames(decks),
         leeches: matched.flatMap((n) => leechRowsOf(n, decks[n])),
+        remaining: ordered.length - shown.length,
       });
     },
   );

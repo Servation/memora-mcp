@@ -185,6 +185,8 @@ export type DeckResultOptions = {
   lint?: LintFlag[];
   /** Cards in scope that are leeches; surfaced as a nudge toward refine_card. */
   leeches?: LeechRow[];
+  /** Cards left out of `slim` by a session-size cap (see study/review_deck's `limit`). */
+  remaining?: number;
 };
 
 /** Build the tool result that renders a (possibly multi-deck) session in the flip-card UI. */
@@ -194,7 +196,7 @@ export function deckResult(
   names: string[],
   opts: DeckResultOptions,
 ): CallToolResult {
-  const { note, dueCount, newCount, quizDecks = [], lint = [], leeches = [] } = opts;
+  const { note, dueCount, newCount, quizDecks = [], lint = [], leeches = [], remaining = 0 } = opts;
   const lintText = lint.length
     ? `\n\nCard-quality flags (saved anyway; consider edit_card or refine_card):\n` +
       lint.map((f) => `- "${truncate(f.front, 60)}": ${f.reasons.join("; ")}`).join("\n")
@@ -203,13 +205,19 @@ export function deckResult(
     ? `\n\nStruggling cards (3+ lapses); consider refine_card to split or rewrite them:\n` +
       leeches.map((l) => `- "${truncate(l.front, 60)}" (${l.lapses} lapses)`).join("\n")
     : "";
+  const remainingText =
+    remaining > 0
+      ? `\n\n(Showing ${slim.length} of ${slim.length + remaining} cards; call again with a higher ` +
+        `limit, or finish this session first to see the rest.)`
+      : "";
   const text =
     (note ? note + "\n\n" : "") +
     `Deck: ${title} (${slim.length} cards; ${dueCount} due, ${newCount} new)\n` +
     slim.map((c, i) => `${i + 1}. ${c.front}  ->  ${c.back}`).join("\n") +
     `\n\nAvailable decks: ${names.join(", ")}` +
     lintText +
-    leechText;
+    leechText +
+    remainingText;
   return {
     content: [{ type: "text", text }],
     structuredContent: {
@@ -222,6 +230,7 @@ export function deckResult(
       quizDecks,
       ...(lint.length ? { lintFlags: lint } : {}),
       ...(leeches.length ? { leeches } : {}),
+      ...(remaining > 0 ? { remainingCount: remaining } : {}),
     },
   };
 }
