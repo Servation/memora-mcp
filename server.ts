@@ -195,17 +195,17 @@ export function createServer(): McpServer {
     },
   );
 
-  // create_deck: Claude generates cards; persist + render. "::" in the name nests it.
-  registerAppTool(
-    server,
+  // create_deck: Claude generates cards; persist (text-only). "::" in the name nests it.
+  server.registerTool(
     "create_deck",
     {
       title: "Create Deck",
       description:
         "Create (or extend) a flashcard deck from cards you generate based on the user's " +
-        "request or the current conversation, then display it for review. Use \"::\" in " +
-        "deck_name to nest under a category (e.g. \"LLM::Attention\"). The deck persists to " +
-        "data/decks.json.\n\n" +
+        "request or the current conversation. Returns a text summary; it does not open the " +
+        "flip-card review UI (call review_deck or study when the user wants to review). Use " +
+        "\"::\" in deck_name to nest under a category (e.g. \"LLM::Attention\"). The deck " +
+        "persists to data/decks.json.\n\n" +
         "Follow Memora's card-quality rules (based on Wozniak's '20 Rules of Formulating " +
         "Knowledge'). The front is the prompt/question, the back is the answer:\n" +
         "1. Minimum information (atomic): each card tests exactly one fact or concept. Split " +
@@ -244,7 +244,6 @@ export function createServer(): McpServer {
           .describe("If true, also add the reverse (back -> front) of each non-cloze card."),
       },
       outputSchema: DECK_OUTPUT,
-      _meta: { ui: { resourceUri: RESOURCE_URI } },
     },
     async ({ deck_name, cards, append, reverse }): Promise<CallToolResult> => {
       const clean: Card[] = (cards ?? [])
@@ -287,17 +286,17 @@ export function createServer(): McpServer {
     },
   );
 
-  // create_quiz: Claude generates multiple-choice questions; persist + render.
-  registerAppTool(
-    server,
+  // create_quiz: Claude generates multiple-choice questions; persist (text-only).
+  server.registerTool(
     "create_quiz",
     {
       title: "Create Quiz",
       description:
         "Create (or extend) a multiple-choice quiz deck from questions you generate based on " +
-        "the user's request or the conversation, then display it for review. Use \"::\" in " +
-        "deck_name to nest under a category. Persists to data/decks.json and is reviewed like " +
-        "flashcards with spaced repetition.\n\n" +
+        "the user's request or the conversation. Returns a text summary; it does not open the " +
+        "flip-card review UI (call review_deck or study when the user wants to review). Use " +
+        "\"::\" in deck_name to nest under a category. Persists to data/decks.json and is " +
+        "reviewed like flashcards with spaced repetition.\n\n" +
         "Follow the same card-quality rules as create_deck, adapted for multiple choice:\n" +
         "1. Atomic: each question tests exactly one fact or concept.\n" +
         "2. No leakage: the question stem must not already contain or paraphrase the answer.\n" +
@@ -321,7 +320,6 @@ export function createServer(): McpServer {
         append: z.boolean().optional().describe("If true and the deck exists, append; otherwise replace/create."),
       },
       outputSchema: DECK_OUTPUT,
-      _meta: { ui: { resourceUri: RESOURCE_URI } },
     },
     async ({ deck_name, questions, append }): Promise<CallToolResult> => {
       const clean: Card[] = (questions ?? [])
@@ -407,18 +405,18 @@ export function createServer(): McpServer {
   );
 
   // edit_card: change a card's front and/or back (identified by its current front).
-  registerAppTool(
-    server,
+  server.registerTool(
     "edit_card",
     {
       title: "Edit Card",
       description:
-        "Edit a card's front and/or back in a deck, identified by its current front text, " +
-        "then re-render the deck. Keep edits within Memora's card-quality rules: atomic (one " +
-        "fact per card), concise 1-5 word answers, unambiguous, no answer leakage in the " +
-        "front, not phrased as yes/no, and prefer application phrasing (\"when would you use " +
-        "X over Y\", \"why does X happen\") over pure definitions where it fits. If the result " +
-        "flags the edited card with a lint reason, address that reason.",
+        "Edit a card's front and/or back in a deck, identified by its current front text. " +
+        "Returns a text summary; it does not open the flip-card review UI (call review_deck " +
+        "or study when the user wants to review). Keep edits within Memora's card-quality " +
+        "rules: atomic (one fact per card), concise 1-5 word answers, unambiguous, no answer " +
+        "leakage in the front, not phrased as yes/no, and prefer application phrasing (\"when " +
+        "would you use X over Y\", \"why does X happen\") over pure definitions where it fits. " +
+        "If the result flags the edited card with a lint reason, address that reason.",
       inputSchema: {
         deck_name: z.string().describe("Deck the card belongs to."),
         front: z.string().describe("The card's CURRENT front text (identifies the card to edit)."),
@@ -426,7 +424,6 @@ export function createServer(): McpServer {
         new_back: z.string().optional().describe("New back text. Omit to keep the current back."),
       },
       outputSchema: DECK_OUTPUT,
-      _meta: { ui: { resourceUri: RESOURCE_URI } },
     },
     async ({ deck_name, front, new_front, new_back }): Promise<CallToolResult> => {
       const decks = await loadDecks();
@@ -525,19 +522,20 @@ export function createServer(): McpServer {
   );
 
   // apply_refinement: the only mutating half of the refine flow. Requires explicit approval.
-  registerAppTool(
-    server,
+  server.registerTool(
     "apply_refinement",
     {
       title: "Apply Refinement",
       description:
-        "Persist replacement card(s) for a card previously returned by refine_card, then " +
-        "re-render the deck. Only call this after showing the proposed cards to the user and " +
-        "getting their explicit approval; user_approved must be true to confirm that happened " +
-        "(the call is refused otherwise). Replaces the identified card, at its position, with " +
-        "1-5 new_cards. The first new card inherits the original's review schedule (a rewrite's " +
-        "single card keeps it fully; a split's other siblings start as new, unreviewed cards). " +
-        "The new cards are linted and any flags are reported, same as create_deck.",
+        "Persist replacement card(s) for a card previously returned by refine_card. Returns a " +
+        "text summary; it does not open the flip-card review UI (call review_deck or study " +
+        "when the user wants to review). Only call this after showing the proposed cards to " +
+        "the user and getting their explicit approval; user_approved must be true to confirm " +
+        "that happened (the call is refused otherwise). Replaces the identified card, at its " +
+        "position, with 1-5 new_cards. The first new card inherits the original's review " +
+        "schedule (a rewrite's single card keeps it fully; a split's other siblings start as " +
+        "new, unreviewed cards). The new cards are linted and any flags are reported, same as " +
+        "create_deck.",
       inputSchema: {
         deck_name: z.string().describe("Deck the card belongs to."),
         front: z.string().describe("The ORIGINAL card's front text (identifies the card to replace)."),
@@ -551,7 +549,6 @@ export function createServer(): McpServer {
           .describe("Must be true: confirms the user has seen and approved these exact replacement cards."),
       },
       outputSchema: DECK_OUTPUT,
-      _meta: { ui: { resourceUri: RESOURCE_URI } },
     },
     async ({ deck_name, front, new_cards, user_approved }): Promise<CallToolResult> => {
       if (!user_approved) {
@@ -642,17 +639,17 @@ export function createServer(): McpServer {
   );
 
   // apply_capture: the only mutating half of the capture flow. Requires explicit approval.
-  registerAppTool(
-    server,
+  server.registerTool(
     "apply_capture",
     {
       title: "Apply Capture",
       description:
-        "Persist card(s) proposed by capture, creating the deck if it doesn't exist yet, then " +
-        "re-render the deck. Only call this after showing the proposed cards to the user and " +
-        "getting their explicit approval; user_approved must be true (refused otherwise). " +
-        "Accepts 1-3 cards, appended to the deck. Cards are linted and any flags are reported, " +
-        "same as create_deck.",
+        "Persist card(s) proposed by capture, creating the deck if it doesn't exist yet. " +
+        "Returns a text summary; it does not open the flip-card review UI (call review_deck " +
+        "or study when the user wants to review). Only call this after showing the proposed " +
+        "cards to the user and getting their explicit approval; user_approved must be true " +
+        "(refused otherwise). Accepts 1-3 cards, appended to the deck. Cards are linted and " +
+        "any flags are reported, same as create_deck.",
       inputSchema: {
         deck_name: z.string().describe("Deck to add the captured card(s) to (created if it doesn't exist)."),
         cards: z
@@ -665,7 +662,6 @@ export function createServer(): McpServer {
           .describe("Must be true: confirms the user has seen and approved these exact cards."),
       },
       outputSchema: DECK_OUTPUT,
-      _meta: { ui: { resourceUri: RESOURCE_URI } },
     },
     async ({ deck_name, cards, user_approved }): Promise<CallToolResult> => {
       if (!user_approved) {
@@ -705,20 +701,20 @@ export function createServer(): McpServer {
   );
 
   // rename_deck: rename a deck (also moves it in the tree), preserving cards + schedules.
-  registerAppTool(
-    server,
+  server.registerTool(
     "rename_deck",
     {
       title: "Rename Deck",
       description:
         "Rename a deck, preserving its cards and schedules. Use \"::\" in the new name to move " +
-        "it under a category. Fails if a deck with the new name already exists.",
+        "it under a category. Fails if a deck with the new name already exists. Returns a text " +
+        "summary; it does not open the flip-card review UI (call review_deck or study when the " +
+        "user wants to review).",
       inputSchema: {
         deck_name: z.string().describe("Current deck name."),
         new_name: z.string().describe("New deck name (\"::\" nests it under a category)."),
       },
       outputSchema: DECK_OUTPUT,
-      _meta: { ui: { resourceUri: RESOURCE_URI } },
     },
     async ({ deck_name, new_name }): Promise<CallToolResult> => {
       const decks = await loadDecks();
@@ -749,20 +745,19 @@ export function createServer(): McpServer {
   );
 
   // delete_card: remove a single card. Refuses to empty a deck.
-  registerAppTool(
-    server,
+  server.registerTool(
     "delete_card",
     {
       title: "Delete Card",
       description:
         "Delete a single card from a deck, identified by its front text. Refuses to delete a " +
-        "deck's last card (delete the deck instead).",
+        "deck's last card (delete the deck instead). Returns a text summary; it does not open " +
+        "the flip-card review UI (call review_deck or study when the user wants to review).",
       inputSchema: {
         deck_name: z.string().describe("Deck the card belongs to."),
         front: z.string().describe("The card's front text (identifies the card)."),
       },
       outputSchema: DECK_OUTPUT,
-      _meta: { ui: { resourceUri: RESOURCE_URI } },
     },
     async ({ deck_name, front }): Promise<CallToolResult> => {
       const decks = await loadDecks();
