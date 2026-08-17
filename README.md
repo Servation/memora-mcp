@@ -33,20 +33,26 @@ Built on the [MCP Apps extension](https://github.com/modelcontextprotocol/ext-ap
 
 ## The tools
 
+Only `review_deck` and `study` open the inline flip-card UI; everything else returns a text summary, so editing or creating in chat no longer pops the widget.
+
 | Tool | What it does |
 | --- | --- |
-| `review_deck` | Open one deck for review (due cards first). |
-| `study` | Review a whole category subtree, merged into one session. |
+| `review_deck` | Open one deck for review (due cards first, capped per session). |
+| `study` | Review a whole category subtree, merged into one session (capped per session). |
 | `create_deck` | Generate flashcards or cloze cards; `reverse` also adds back-to-front cards. |
 | `create_quiz` | Generate multiple-choice questions. |
 | `grade_card` | Record a review result and update the card's FSRS schedule (called by the UI). |
-| `due_today` | Summarize what is due across all decks. |
+| `due_today` | Summarize what is due across all decks, and flag struggling cards (3+ lapses). |
 | `edit_card` | Change a card's front and/or back. |
+| `refine_card` | Propose splitting a card into atomic pieces, or rewriting it to test understanding. |
+| `apply_refinement` | Persist a refinement after the user approves the proposed cards. |
+| `capture` | Turn something that just burned you (a bug, a missed question) into draft cards. |
+| `apply_capture` | Persist captured cards after the user approves them. |
 | `rename_deck` | Rename a deck (also moves it in the category tree). |
 | `delete_card` | Remove a single card. |
 | `delete_deck` | Remove a whole deck. |
 
-Card generation follows Memora's quality rules (atomic single-concept cards, 1-5 word answers, active recall, unambiguous), based on Wozniak's *20 Rules of Formulating Knowledge*.
+Card generation follows Memora's quality rules (atomic single-concept cards, 1-5 word answers, active recall, unambiguous, no answer leakage, application over definition), based on Wozniak's *20 Rules of Formulating Knowledge*. New cards are linted on write and flagged (never blocked) so Claude can revise them.
 
 ## How it works (MCP Apps)
 

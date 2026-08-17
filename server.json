@@ -3,7 +3,7 @@
   "name": "io.github.Servation/memora-mcp",
   "title": "Memora",
   "description": "Flashcards, quizzes, and cloze cards with spaced repetition, as an inline MCP App.",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "websiteUrl": "https://github.com/Servation/memora-mcp#readme",
   "repository": {
     "url": "https://github.com/Servation/memora-mcp",
@@ -14,7 +14,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@servation/memora-mcp",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
