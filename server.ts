@@ -38,6 +38,8 @@ import {
 } from "./decks.js";
 import { lintCard, lintCards } from "./lint.js";
 import { applyRefinement } from "./refine.js";
+import { withSchemaDialectFix } from "./schema-compat.js";
+import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
 
 const RESOURCE_URI = "ui://memora/review-deck.html";
 const MAX_CARDS = 1000;
@@ -85,6 +87,12 @@ function leechRowsOf(deckName: string, cards: Card[]): LeechRow[] {
  */
 export function createServer(): McpServer {
   const server = new McpServer({ name: "Memora MCP", version: "0.1.0" });
+
+  // The SDK serializes tool schemas as draft-07, which strict 2020-12-only
+  // hosts reject. Relabel the dialect on every outgoing tools/list by wrapping
+  // the transport at connect time (covers stdio, HTTP, and test transports).
+  const connect = server.connect.bind(server);
+  server.connect = (transport: Transport) => connect(withSchemaDialectFix(transport));
 
   const startupDecks = Object.keys(loadDecksSync());
 
